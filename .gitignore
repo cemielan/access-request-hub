@@ -1,0 +1,21 @@
+# .NET
+bin/
+obj/
+*.user
+
+# Local SQLite database, rebuilt from the migration on every start
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.env.local
+
+# Editors and OS
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
