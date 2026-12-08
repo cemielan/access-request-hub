@@ -71,6 +71,25 @@ The frontend talks to `http://localhost:5080` by default. To point it elsewhere,
 
 To stop: `Ctrl+C` in each terminal.
 
+### Start over with empty data
+
+The database keeps whatever you create, so after a demo run the lists are no longer empty. To get
+back to a clean install — seeded users and applications, zero access requests, ids starting at 1:
+
+```bash
+# 1. stop the backend (Ctrl+C), then
+rm backend/src/AccessHub.Api/accesshub.db*
+# 2. start it again
+cd backend/src/AccessHub.Api
+dotnet run
+```
+
+PowerShell: `Remove-Item backend\src\AccessHub.Apiccesshub.db*`
+
+The file must be deleted while the backend is stopped — a running API holds it open. The seed only
+creates the five users and the two applications; it never creates access requests, so a fresh
+database always starts with an empty list.
+
 ### Windows PowerShell
 
 The commands above work unchanged in PowerShell, with two differences:
@@ -85,7 +104,7 @@ The commands above work unchanged in PowerShell, with two differences:
 |---|---|
 | `Failed to bind to address http://localhost:5080` | Something else holds the port. Stop it, or run `dotnet run --urls http://localhost:5081` and set `NEXT_PUBLIC_API_BASE_URL` to match. |
 | Frontend loads but every call fails | The backend is not running, or it is on another port. Check `curl http://localhost:5080/health` first. |
-| `MSB3027` / file in use on `dotnet run` | A previous backend is still alive. Stop that process and run again. |
+| `MSB3027` / file in use on `dotnet run` or `dotnet test` | A previous backend is still alive and holds `AccessHub.Api.exe`. Stop it, then run again. On Windows: `Get-NetTCPConnection -LocalPort 5080 -State Listen` gives the PID for `Stop-Process -Id <pid>`. |
 | Restore fails against a private feed | The root `NuGet.config` pins restore to nuget.org. Run from the repository root so it is picked up. |
 | Data looks wrong after experimenting | Stop the backend, delete `backend/src/AccessHub.Api/accesshub.db`, start it again. It re-creates and re-seeds. |
 
@@ -116,12 +135,19 @@ dotnet test
 24 tests, all integration tests over the real HTTP pipeline and a real SQLite file, so authorization,
 status codes and the database constraints are exercised rather than mocked.
 
+Stop the backend first: a running API locks `AccessHub.Api.exe` and the build fails with `MSB3027`.
+
 | File | Covers |
 |---|---|
 | `WorkflowTests.cs` | Standard flow, Production flow, Admin flow, audit trail, rejection, terminal states |
 | `AuthorizationTests.cs` | Wrong approver, self-approval, auditor restrictions, spoofed payload, unknown caller, 404 |
 | `IdempotencyAndConcurrencyTests.cs` | Repeated submit, two simultaneous submits, stale version, two simultaneous decisions |
 | `ValidationTests.cs` | Missing and malformed input, unknown application, ProblemDetails shape |
+
+**There is no frontend test suite.** Every rule worth testing is a server-side rule, and the server
+is where it is enforced and tested; the frontend hides buttons the current user cannot use, which is
+ergonomics, not a security boundary. Frontend component tests are recorded as a deliberate omission
+in `REVIEW.md` §2.3 and as deferred work in §3.
 
 ## 5. Demo users
 

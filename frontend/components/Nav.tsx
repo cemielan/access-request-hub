@@ -11,10 +11,16 @@ export function Nav() {
   const { users, me, loading, switchTo } = useSession();
   const pathname = usePathname();
 
+  // Auditors read everything and act on nothing, so the two action tabs are not offered to them.
+  // The server refuses those routes regardless; this only avoids showing a dead end.
   const links = [
     { href: "/", label: me?.isAuditor ? "All requests" : "My requests", icon: <IconList /> },
-    { href: "/new", label: "New request", icon: <IconPlus /> },
-    { href: "/inbox", label: "Approval inbox", icon: <IconInbox /> },
+    ...(me?.isAuditor
+      ? []
+      : [
+          { href: "/new", label: "New request", icon: <IconPlus /> },
+          { href: "/inbox", label: "Approval inbox", icon: <IconInbox /> },
+        ]),
   ];
 
   return (

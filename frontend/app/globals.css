@@ -708,9 +708,43 @@ textarea {
   gap: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
+  /* Left rail is coloured by the status the event moved the request into. */
   border-left: 3px solid var(--accent);
   border-radius: 8px;
   padding: 12px 16px;
+}
+
+.timeline-Approved {
+  border-left-color: var(--ok);
+}
+
+.timeline-Rejected {
+  border-left-color: var(--danger);
+}
+
+.timeline-PendingManager,
+.timeline-PendingSystemOwner {
+  border-left-color: var(--warn);
+}
+
+.timeline-event {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+}
+
+.timeline-Approved .timeline-event {
+  color: var(--ok);
+}
+
+.timeline-Rejected .timeline-event {
+  color: var(--danger);
+}
+
+.timeline-PendingManager .timeline-event,
+.timeline-PendingSystemOwner .timeline-event {
+  color: var(--warn);
 }
 
 .timeline-time {
