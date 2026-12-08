@@ -14,6 +14,10 @@ node_modules/
 out/
 .env.local
 
+# Assessment brief and any other source documents stay out of a public repository
+*.pdf
+*.docx
+
 # Editors and OS
 .vs/
 .idea/
