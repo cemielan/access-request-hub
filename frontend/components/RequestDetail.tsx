@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AccessRequest, api, ApiError, STATUS_LABEL } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
 import { Callout, ErrorBox, Loading, RiskBadge, StatusBadge } from "@/components/ui";
-import { IconAlert, IconArrowLeft, IconCheck, IconClock, IconX } from "@/components/icons";
+import { IconAlert, IconArrowLeft, IconCheck, IconPlus, IconX } from "@/components/icons";
 import { useToast } from "@/components/Toast";
 
 export function RequestDetail({ requestId }: { requestId: number }) {
@@ -192,18 +192,18 @@ export function RequestDetail({ requestId }: { requestId: number }) {
       <h2>Audit timeline</h2>
       <ol className="timeline">
         {(request.auditEvents ?? []).map((event) => (
-          <li key={event.id} className={`timeline-${event.toStatus}`}>
+          <li key={event.id} className={`timeline-${event.eventType}`}>
             <span className="timeline-time">
               {new Date(event.createdAt).toLocaleString()}
             </span>
             <span className="timeline-body">
               <span className="timeline-event">
-                {event.toStatus === "Approved" ? (
+                {event.eventType === "Approved" ? (
                   <IconCheck size={15} />
-                ) : event.toStatus === "Rejected" ? (
+                ) : event.eventType === "Rejected" ? (
                   <IconX size={15} />
                 ) : (
-                  <IconClock size={15} />
+                  <IconPlus size={15} />
                 )}
                 {event.eventType}
               </span>

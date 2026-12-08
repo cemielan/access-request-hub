@@ -708,7 +708,8 @@ textarea {
   gap: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
-  /* Left rail is coloured by the status the event moved the request into. */
+  /* Left rail is coloured by what happened, not by the status at the time: an event is a
+     historical fact, and amber on an old row reads as "still waiting". */
   border-left: 3px solid var(--accent);
   border-radius: 8px;
   padding: 12px 16px;
@@ -722,9 +723,8 @@ textarea {
   border-left-color: var(--danger);
 }
 
-.timeline-PendingManager,
-.timeline-PendingSystemOwner {
-  border-left-color: var(--warn);
+.timeline-Created {
+  border-left-color: var(--accent);
 }
 
 .timeline-event {
@@ -742,9 +742,8 @@ textarea {
   color: var(--danger);
 }
 
-.timeline-PendingManager .timeline-event,
-.timeline-PendingSystemOwner .timeline-event {
-  color: var(--warn);
+.timeline-Created .timeline-event {
+  color: var(--accent);
 }
 
 .timeline-time {
