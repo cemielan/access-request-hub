@@ -7,6 +7,7 @@ import { useSession } from "@/components/SessionProvider";
 import { Callout, ErrorBox, Loading } from "@/components/ui";
 import { IconAlert, IconCheck } from "@/components/icons";
 import { useToast } from "@/components/Toast";
+import { Select } from "@/components/Select";
 
 const ENVIRONMENTS = ["NonProduction", "Production"] as const;
 const ACCESS_LEVELS = ["Read", "Admin"] as const;
@@ -86,16 +87,16 @@ export default function NewRequestPage() {
       <form className="form" onSubmit={submit} noValidate>
         <label className={touched && applicationError ? "invalid" : undefined}>
           <span>Application</span>
-          <select
-            value={applicationId}
-            onChange={(e) => setApplicationId(Number(e.target.value))}
-          >
-            {applications.map((app) => (
-              <option key={app.id} value={app.id}>
-                {app.name} — owned by {app.systemOwnerName}
-              </option>
-            ))}
-          </select>
+          <Select
+            ariaLabel="Application"
+            value={applicationId === "" ? "" : String(applicationId)}
+            onChange={(next) => setApplicationId(Number(next))}
+            placeholder="Loading applications…"
+            options={applications.map((app) => ({
+              value: String(app.id),
+              label: `${app.name} — owned by ${app.systemOwnerName}`,
+            }))}
+          />
           {touched && applicationError && <em className="field-error">
               <IconAlert size={14} />
               {applicationError}
@@ -104,24 +105,22 @@ export default function NewRequestPage() {
 
         <label>
           <span>Environment</span>
-          <select value={environment} onChange={(e) => setEnvironment(e.target.value)}>
-            {ENVIRONMENTS.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
+          <Select
+            ariaLabel="Environment"
+            value={environment}
+            onChange={setEnvironment}
+            options={ENVIRONMENTS.map((value) => ({ value, label: value }))}
+          />
         </label>
 
         <label>
           <span>Access level</span>
-          <select value={accessLevel} onChange={(e) => setAccessLevel(e.target.value)}>
-            {ACCESS_LEVELS.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
+          <Select
+            ariaLabel="Access level"
+            value={accessLevel}
+            onChange={setAccessLevel}
+            options={ACCESS_LEVELS.map((value) => ({ value, label: value }))}
+          />
         </label>
 
         <label className={touched && justificationError ? "invalid" : undefined}>

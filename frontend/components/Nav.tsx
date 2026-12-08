@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "./SessionProvider";
 import { ThemeToggle } from "./ThemeToggle";
+import { Select } from "./Select";
 import { IconInbox, IconList, IconPlus, IconShield } from "./icons";
 
 export function Nav() {
@@ -40,20 +41,17 @@ export function Nav() {
         </nav>
 
         <div className="nav-right">
-          <label className="switcher">
+          <div className="switcher">
             <span className="switcher-label">Signed in as</span>
-            <select
+            <Select
+              ariaLabel="Signed in as"
               value={me?.email ?? ""}
               disabled={loading || users.length === 0}
-              onChange={(event) => switchTo(event.target.value)}
-            >
-              {users.map((user) => (
-                <option key={user.id} value={user.email}>
-                  {user.displayName}
-                </option>
-              ))}
-            </select>
-          </label>
+              placeholder={loading ? "Loading…" : "Pick a demo user"}
+              onChange={switchTo}
+              options={users.map((user) => ({ value: user.email, label: user.displayName }))}
+            />
+          </div>
           <ThemeToggle />
         </div>
       </div>
