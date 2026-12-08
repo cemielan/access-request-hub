@@ -4,13 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppOption, api, isHighRisk } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
-import { ErrorBox, Loading } from "@/components/ui";
+import { Callout, ErrorBox, Loading } from "@/components/ui";
+import { IconAlert, IconCheck } from "@/components/icons";
+import { useToast } from "@/components/Toast";
 
 const ENVIRONMENTS = ["NonProduction", "Production"] as const;
 const ACCESS_LEVELS = ["Read", "Admin"] as const;
 
 export default function NewRequestPage() {
   const router = useRouter();
+  const toast = useToast();
   const { me, loading: sessionLoading } = useSession();
 
   const [applications, setApplications] = useState<AppOption[]>([]);
@@ -62,9 +65,11 @@ export default function NewRequestPage() {
         accessLevel,
         justification: justification.trim(),
       });
+      toast("success", `Request #${created.id} submitted.`);
       router.push(`/requests/${created.id}`);
     } catch (err) {
       setError(err);
+      toast("error", "The request was not submitted.");
       setSubmitting(false);
     }
   }
@@ -79,7 +84,7 @@ export default function NewRequestPage() {
       <h1>New access request</h1>
 
       <form className="form" onSubmit={submit} noValidate>
-        <label>
+        <label className={touched && applicationError ? "invalid" : undefined}>
           <span>Application</span>
           <select
             value={applicationId}
@@ -91,7 +96,10 @@ export default function NewRequestPage() {
               </option>
             ))}
           </select>
-          {touched && applicationError && <em className="field-error">{applicationError}</em>}
+          {touched && applicationError && <em className="field-error">
+              <IconAlert size={14} />
+              {applicationError}
+            </em>}
         </label>
 
         <label>
@@ -116,7 +124,7 @@ export default function NewRequestPage() {
           </select>
         </label>
 
-        <label>
+        <label className={touched && justificationError ? "invalid" : undefined}>
           <span>Justification</span>
           <textarea
             rows={4}
@@ -126,21 +134,23 @@ export default function NewRequestPage() {
             placeholder="Why do you need this access?"
           />
           {touched && justificationError && (
-            <em className="field-error">{justificationError}</em>
+            <em className="field-error">
+              <IconAlert size={14} />
+              {justificationError}
+            </em>
           )}
         </label>
 
-        <p className={highRisk ? "hint hint-risk" : "hint"}>
+        <Callout risk={highRisk}>
           {highRisk
             ? "High risk: Production access or Admin level. The system owner approves after your manager."
             : "Standard risk: your manager's approval completes this request."}
-        </p>
-
-        <p className="hint mono">Idempotency key: {clientRequestId || "…"}</p>
+        </Callout>
 
         {Boolean(error) && <ErrorBox error={error} />}
 
         <button className="button" type="submit" disabled={submitting}>
+          <IconCheck />
           {submitting ? "Submitting…" : "Submit request"}
         </button>
       </form>

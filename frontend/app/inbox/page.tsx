@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { AccessRequest, api } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
-import { Empty, ErrorBox, Loading, RequestTable } from "@/components/ui";
+import { Callout, Empty, ErrorBox, Loading, RequestTable } from "@/components/ui";
+import { IconRefresh } from "@/components/icons";
 
 export default function InboxPage() {
   const { me, loading: sessionLoading } = useSession();
@@ -35,14 +36,15 @@ export default function InboxPage() {
       <div className="page-head">
         <h1>Approval inbox</h1>
         <button type="button" className="button button-secondary" onClick={load}>
+          <IconRefresh />
           Refresh
         </button>
       </div>
 
-      <p className="hint">
+      <Callout>
         Requests waiting on you right now, as the requester&apos;s manager or as the system owner
         of the application.
-      </p>
+      </Callout>
 
       {loading && <Loading what="your inbox" />}
       {Boolean(error) && <ErrorBox error={error} onRetry={load} />}

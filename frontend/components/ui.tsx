@@ -2,6 +2,13 @@
 
 import Link from "next/link";
 import { AccessRequest, ApiError, RequestStatus, STATUS_LABEL } from "@/lib/api";
+import {
+  IconAlert,
+  IconChevronRight,
+  IconInboxEmpty,
+  IconInfo,
+  IconRefresh,
+} from "@/components/icons";
 
 export function StatusBadge({ status }: { status: RequestStatus }) {
   return <span className={`badge badge-${status}`}>{STATUS_LABEL[status]}</span>;
@@ -16,11 +23,30 @@ export function RiskBadge({ highRisk }: { highRisk: boolean }) {
 }
 
 export function Loading({ what }: { what: string }) {
-  return <p className="state state-loading">Loading {what}…</p>;
+  return (
+    <p className="state state-loading">
+      <IconRefresh className="spin" />
+      <span>Loading {what}…</span>
+    </p>
+  );
 }
 
 export function Empty({ message }: { message: string }) {
-  return <p className="state state-empty">{message}</p>;
+  return (
+    <p className="state state-empty">
+      <IconInboxEmpty />
+      <span>{message}</span>
+    </p>
+  );
+}
+
+export function Callout({ children, risk = false }: { children: React.ReactNode; risk?: boolean }) {
+  return (
+    <p className={risk ? "callout callout-risk" : "callout"}>
+      {risk ? <IconAlert /> : <IconInfo />}
+      <span>{children}</span>
+    </p>
+  );
 }
 
 /** Conflicts are not failures of the user, so they are phrased as "reload and look again". */
@@ -32,13 +58,16 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
 
   return (
     <div className={api?.isConflict ? "state state-conflict" : "state state-error"}>
-      <strong>{title}</strong>
-      <span>{error instanceof Error ? error.message : String(error)}</span>
-      {onRetry && (
-        <button type="button" className="link-button" onClick={onRetry}>
-          Reload
-        </button>
-      )}
+      <IconAlert />
+      <span className="state-body">
+        <strong>{title}</strong>
+        <span>{error instanceof Error ? error.message : String(error)}</span>
+        {onRetry && (
+          <button type="button" className="link-button" onClick={onRetry}>
+            Reload
+          </button>
+        )}
+      </span>
     </div>
   );
 }
@@ -51,39 +80,48 @@ export function RequestTable({
   showRequester?: boolean;
 }) {
   return (
-    <table className="table">
-      <thead>
-        <tr>
-          <th>#</th>
-          {showRequester && <th>Requester</th>}
-          <th>Application</th>
-          <th>Environment</th>
-          <th>Access</th>
-          <th>Risk</th>
-          <th>Status</th>
-          <th />
-        </tr>
-      </thead>
-      <tbody>
-        {requests.map((request) => (
-          <tr key={request.id}>
-            <td>{request.id}</td>
-            {showRequester && <td>{request.requesterName}</td>}
-            <td>{request.applicationName}</td>
-            <td>{request.environment}</td>
-            <td>{request.accessLevel}</td>
-            <td>
-              <RiskBadge highRisk={request.isHighRisk} />
-            </td>
-            <td>
-              <StatusBadge status={request.status} />
-            </td>
-            <td>
-              <Link href={`/requests/${request.id}`}>Open</Link>
-            </td>
+    <div className="table-wrap">
+      <table className="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            {showRequester && <th>Requester</th>}
+            <th>Application</th>
+            <th>Environment</th>
+            <th>Access</th>
+            <th>Risk</th>
+            <th>Status</th>
+            <th className="col-action" />
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {requests.map((request) => (
+            <tr key={request.id}>
+              <td className="col-id">{request.id}</td>
+              {showRequester && <td>{request.requesterName}</td>}
+              <td>{request.applicationName}</td>
+              <td>{request.environment}</td>
+              <td>{request.accessLevel}</td>
+              <td>
+                <RiskBadge highRisk={request.isHighRisk} />
+              </td>
+              <td>
+                <StatusBadge status={request.status} />
+              </td>
+              <td className="col-action">
+                <Link
+                  href={`/requests/${request.id}`}
+                  className="icon-button"
+                  title={`Open request ${request.id}`}
+                  aria-label={`Open request ${request.id}`}
+                >
+                  <IconChevronRight />
+                </Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

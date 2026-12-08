@@ -4,11 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AccessRequest, api, ApiError, STATUS_LABEL } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
-import { ErrorBox, Loading, RiskBadge, StatusBadge } from "@/components/ui";
+import { Callout, ErrorBox, Loading, RiskBadge, StatusBadge } from "@/components/ui";
+import { IconAlert, IconArrowLeft, IconCheck, IconX } from "@/components/icons";
+import { useToast } from "@/components/Toast";
 
 export function RequestDetail({ requestId }: { requestId: number }) {
 
   const { me, loading: sessionLoading } = useSession();
+  const toast = useToast();
   const [request, setRequest] = useState<AccessRequest | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
@@ -55,8 +58,12 @@ export function RequestDetail({ requestId }: { requestId: number }) {
 
       setRequest(updated);
       setReason("");
+      toast("success", kind === "approve" ? "Request approved." : "Request rejected.");
     } catch (err) {
       setActionError(err);
+      toast("error", err instanceof ApiError && err.isConflict
+        ? "Someone else acted first."
+        : "The decision was not saved.");
       if (err instanceof ApiError && err.isConflict) {
         // Show the caller what the request actually looks like now.
         await load();
@@ -72,24 +79,24 @@ export function RequestDetail({ requestId }: { requestId: number }) {
 
   // The server decides this too; the UI only avoids offering buttons that would be refused.
   const isMine = request.requesterEmail === me?.email;
-  const canDecide =
-    !!me &&
-    !isMine &&
-    !me.isAuditor &&
-    (request.status === "PendingManager" || request.status === "PendingSystemOwner");
+  // The server names the approver it is waiting on, so the page never offers a button it would refuse.
+  const canDecide = !!me && !isMine && !me.isAuditor && request.pendingApproverEmail === me.email;
 
   return (
     <section>
       <div className="page-head">
         <h1>Request #{request.id}</h1>
-        <Link href="/">Back to list</Link>
+        <Link href="/" className="button button-secondary">
+          <IconArrowLeft />
+          Back to list
+        </Link>
       </div>
 
       <div className="badges">
         <StatusBadge status={request.status} />
         <RiskBadge highRisk={request.isHighRisk} />
-        <span className="badge badge-normal">Policy {request.policyVersion}</span>
-        <span className="badge badge-normal">Version {request.version}</span>
+        <span className="badge badge-normal badge-meta">Policy {request.policyVersion}</span>
+        <span className="badge badge-normal badge-meta">Version {request.version}</span>
       </div>
 
       <dl className="details">
@@ -138,7 +145,12 @@ export function RequestDetail({ requestId }: { requestId: number }) {
               onChange={(e) => setReason(e.target.value)}
               placeholder="Why are you rejecting this request?"
             />
-            {reasonError && <em className="field-error">{reasonError}</em>}
+            {reasonError && (
+              <em className="field-error">
+                <IconAlert size={14} />
+                {reasonError}
+              </em>
+            )}
           </label>
 
           {Boolean(actionError) && <ErrorBox error={actionError} />}
@@ -150,6 +162,7 @@ export function RequestDetail({ requestId }: { requestId: number }) {
               disabled={acting}
               onClick={() => act("approve")}
             >
+              <IconCheck />
               {acting ? "Working…" : "Approve"}
             </button>
             <button
@@ -158,17 +171,22 @@ export function RequestDetail({ requestId }: { requestId: number }) {
               disabled={acting}
               onClick={() => act("reject")}
             >
+              <IconX />
               Reject
             </button>
           </div>
         </div>
       )}
 
-      {isMine && !canDecide && (
-        <p className="hint">
+      {isMine && (
+        <Callout>
           This is your own request. You cannot approve it, and the server refuses the attempt even
           if the button is forced.
-        </p>
+        </Callout>
+      )}
+
+      {!isMine && !canDecide && request.pendingApproverEmail && (
+        <Callout>This request is waiting on {request.pendingApproverEmail}, not on you.</Callout>
       )}
 
       <h2>Audit timeline</h2>

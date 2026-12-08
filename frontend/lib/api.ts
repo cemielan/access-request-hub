@@ -31,6 +31,8 @@ export interface AccessRequest {
   policyVersion: string;
   version: number;
   decisionReason: string | null;
+  /** Who the request is waiting on right now. Null once it is approved or rejected. */
+  pendingApproverEmail: string | null;
   createdAt: string;
   updatedAt: string;
   auditEvents?: AuditEvent[];

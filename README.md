@@ -10,6 +10,9 @@ Phase 1 scope. Runs locally with seeded users; no SSO, provisioning, email, or d
 - **Backend** — ASP.NET Core 10 minimal API
 - **Database** — SQLite via EF Core 10, created from a migration and seeded on startup
 
+**To run it on your machine, go to [section 2](#2-run-it-locally).** Two commands in two terminals;
+the database creates and seeds itself.
+
 ---
 
 ## 1. Prerequisites
@@ -24,9 +27,10 @@ Check with `dotnet --version` and `node --version`.
 > If your machine has a private NuGet feed configured, the `NuGet.config` in the repository root
 > pins restore to nuget.org so a clone restores identically everywhere.
 
-## 2. Run it
+## 2. Run it locally
 
-Two terminals.
+Clone the repository, then open **two terminals** and leave both running. Nothing else to install or
+configure — no database server, no connection string to edit, no account to create.
 
 **Terminal 1 — backend** (http://localhost:5080)
 
@@ -35,8 +39,19 @@ cd backend/src/AccessHub.Api
 dotnet run
 ```
 
+Wait for `Now listening on: http://localhost:5080`. The first run restores packages, so give it a
+minute.
+
 The database is created from the EF migration and seeded on startup, so there is no separate setup
 step. The file lands at `backend/src/AccessHub.Api/accesshub.db` and is git-ignored.
+
+Check it is up:
+
+```bash
+curl http://localhost:5080/health
+```
+
+→ `{"status":"ok"}`
 
 **Terminal 2 — frontend** (http://localhost:3000)
 
@@ -46,10 +61,33 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The user switcher in the header is top right.
+`npm install` is only needed the first time.
+
+Then open **http://localhost:3000**. The user switcher is top right in the header — pick a user from
+section 5 and follow the demo flow in section 6. Start as **alice@example.local**.
 
 The frontend talks to `http://localhost:5080` by default. To point it elsewhere, copy
 `frontend/.env.local.example` to `frontend/.env.local` and edit `NEXT_PUBLIC_API_BASE_URL`.
+
+To stop: `Ctrl+C` in each terminal.
+
+### Windows PowerShell
+
+The commands above work unchanged in PowerShell, with two differences:
+
+- Windows PowerShell 5.1 has no `&&`. Run one command per line, not `cd x && dotnet run`.
+- `curl` in PowerShell is an alias for `Invoke-WebRequest`. Use `curl.exe` when you want the flags
+  from the examples in section 6, for example `curl.exe -i -X POST ...`.
+
+### If something does not start
+
+| Symptom | Fix |
+|---|---|
+| `Failed to bind to address http://localhost:5080` | Something else holds the port. Stop it, or run `dotnet run --urls http://localhost:5081` and set `NEXT_PUBLIC_API_BASE_URL` to match. |
+| Frontend loads but every call fails | The backend is not running, or it is on another port. Check `curl http://localhost:5080/health` first. |
+| `MSB3027` / file in use on `dotnet run` | A previous backend is still alive. Stop that process and run again. |
+| Restore fails against a private feed | The root `NuGet.config` pins restore to nuget.org. Run from the repository root so it is picked up. |
+| Data looks wrong after experimenting | Stop the backend, delete `backend/src/AccessHub.Api/accesshub.db`, start it again. It re-creates and re-seeds. |
 
 ## 3. Database: migrate, re-seed, reset
 

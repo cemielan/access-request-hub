@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AccessRequest, api } from "@/lib/api";
 import { useSession } from "@/components/SessionProvider";
-import { Empty, ErrorBox, Loading, RequestTable } from "@/components/ui";
+import { Callout, Empty, ErrorBox, Loading, RequestTable } from "@/components/ui";
+import { IconPlus, IconRefresh } from "@/components/icons";
 
 export default function MyRequestsPage() {
   const { me, loading: sessionLoading } = useSession();
@@ -38,18 +39,30 @@ export default function MyRequestsPage() {
     <section>
       <div className="page-head">
         <h1>{isAuditor ? "All access requests" : "My access requests"}</h1>
-        {!isAuditor && (
-          <Link className="button" href="/new">
-            New request
-          </Link>
-        )}
+        <div className="actions">
+          <button
+            type="button"
+            className="icon-button"
+            title="Refresh"
+            aria-label="Refresh"
+            onClick={load}
+          >
+            <IconRefresh />
+          </button>
+          {!isAuditor && (
+            <Link className="button" href="/new">
+              <IconPlus />
+              New request
+            </Link>
+          )}
+        </div>
       </div>
 
       {isAuditor && (
-        <p className="hint">
+        <Callout>
           You are signed in as an auditor: you can read every request and its audit trail, and
           approve nothing.
-        </p>
+        </Callout>
       )}
 
       {loading && <Loading what="requests" />}

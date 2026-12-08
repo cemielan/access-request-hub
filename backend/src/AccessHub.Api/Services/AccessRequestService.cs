@@ -283,8 +283,8 @@ public sealed class AccessRequestService(AppDbContext db, ILogger<AccessRequestS
 
     private IQueryable<AccessRequest> BaseQuery() =>
         db.AccessRequests
-            .Include(r => r.Requester)
-            .Include(r => r.Application);
+            .Include(r => r.Requester).ThenInclude(u => u.Manager)
+            .Include(r => r.Application).ThenInclude(a => a.SystemOwner);
 
     private Task<AccessRequest?> LoadAsync(int id, CancellationToken ct) =>
         BaseQuery()

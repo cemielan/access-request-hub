@@ -69,6 +69,8 @@ public sealed record AccessRequestDto(
     string? DecisionReason,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
+    /// <summary>Email of the user this request is waiting on, or null when it is terminal.</summary>
+    string? PendingApproverEmail,
     IReadOnlyList<AuditEventDto>? AuditEvents);
 
 public static class Mapping
@@ -99,6 +101,12 @@ public static class Mapping
             r.DecisionReason,
             r.CreatedAt,
             r.UpdatedAt,
+            r.Status switch
+            {
+                RequestStatus.PendingManager => r.Requester?.Manager?.Email,
+                RequestStatus.PendingSystemOwner => r.Application?.SystemOwner?.Email,
+                _ => null
+            },
             includeAudit
                 ? r.AuditEvents.OrderBy(e => e.CreatedAt).ThenBy(e => e.Id).Select(ToDto).ToList()
                 : null);
