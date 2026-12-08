@@ -5,10 +5,10 @@ AI-assisted tools were used as documented in AI_USAGE.md.
 I reviewed the submitted code and can explain its architecture, behavior,
 known limitations, security implications, and trade-offs.
 
-Date: <!-- fill in on submission, e.g. 2026-12-08 -->
+Date: 2026-12-08
 Primary AI tools used: Claude Opus via Claude Code (planning, code generation, test authoring, review)
 External human assistance: None
-Starter/template code used: `dotnet new web`, `dotnet new xunit`, `create-next-app` — unmodified
+Starter/template code used: `dotnet new web`, `dotnet new xunit`, `create-next-app`
 official scaffolds, with the generated placeholder pages and styles removed.
 External repositories/snippets copied or adapted: None
 
